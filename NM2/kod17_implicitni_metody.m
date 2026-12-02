@@ -7,9 +7,10 @@ x0 = 0; y0 = 1; xMax = 2;               % pocatecni podminka a konec intervalu
 nAll = [10 100 1000 10000];             % pocty kroku
 
 e = zeros(numel(nAll),3);               % chyby v bode xMax: expl. Euler, impl. Euler, lichobeznik
+dQ = zeros(numel(nAll),1);              % rozdil Newton vs. primy vzorec (impl. Euler)
 for j = 1:numel(nAll)
     n = nAll(j); h = (xMax - x0)/n; x = x0 + h*(0:n);
-    yE = y0*ones(1,n+1); yI = yE; yT = yE;   % aproximace v uzlech x
+    yE = y0*ones(1,n+1); yI = yE; yT = yE; yQ = yE;   % aproximace v uzlech x
     for i = 1:n
         yE(i+1) = yE(i) + h*f(x(i),yE(i));               % explicitni Euler
 
@@ -21,6 +22,10 @@ for j = 1:numel(nAll)
         end
         yI(i+1) = z;
 
+        % kontrola: implicitni Euler primo jako kladny koren kvadraticke rovnice
+        % y_{i+1}^2 - y_i*y_{i+1} - 2*h*x_{i+1}^4 = 0
+        yQ(i+1) = (yQ(i) + sqrt(yQ(i)^2 + 8*h*x(i+1)^4))/2;
+
         z = yT(i);                                       % implicitni lichobeznikova metoda:
         for k = 1:20                                     % Newton pro
             g  = z - yT(i) - h/2*(f(x(i),yT(i)) + f(x(i+1),z));   % g(z) = 0
@@ -30,6 +35,7 @@ for j = 1:numel(nAll)
         yT(i+1) = z;
     end
     e(j,:) = abs([yE(end) yI(end) yT(end)] - yExact(xMax));
+    dQ(j) = max(abs(yI - yQ));
 
     if j == 1                           % graf reseni pro nejmensi n
         figure(1)
@@ -58,3 +64,4 @@ for j = 1:numel(nAll)
     fprintf('\n');
 end
 fprintf('(Euler: rad 1, explicitni podhodnocuje, implicitni nadhodnocuje; lichobeznik: rad 2)\n\n');
+fprintf('  Implicitni Euler: max |Newton - primy vzorec| = %.1e\n\n', max(dQ));
