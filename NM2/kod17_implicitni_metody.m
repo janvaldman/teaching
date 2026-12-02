@@ -44,14 +44,15 @@ for j = 1:numel(nAll)
     if j == 1                           % graf reseni pro nejmensi n
         figure(1)
         xx = linspace(x0, xMax);
-        plot(xx, yExact(xx), 'k-', x, yE, 'o-', x, yI, 's-'); hold on
+        hp = plot(xx, yExact(xx), 'k-', x, yE, 'o-', x, yI, 's-'); hold on
         if lichobeznik
-            plot(x, yT, '^-')
+            hp = [hp; plot(x, yT, '^-')];
             legend('presne reseni', 'explicitni Euler', 'implicitni Euler', 'lichobeznik', ...
                    'Location', 'northwest')
         else
             legend('presne reseni', 'explicitni Euler', 'implicitni Euler', 'Location', 'northwest')
         end
+        set(hp, 'LineWidth', 2)             % tlustsi cary
         hold off; grid on; xlabel('x'); ylabel('y')
         title(sprintf('Aproximace reseni pro n = %d', n))
     end
